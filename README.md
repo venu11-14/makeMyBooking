@@ -42,7 +42,7 @@ Configure the following environment variables in the same Spring Boot launch tha
 
 The SMTP configuration defaults to authentication and required STARTTLS. For a local test mail server that does not use either, set `APP_MAIL_SMTP_AUTH=false` and `APP_MAIL_STARTTLS=false`.
 
-New registrations require email verification. The code expires after two minutes, resends are available after 30 seconds, and the fifth send starts a 15-minute cooldown. Existing accounts can continue signing in.
+New registrations require email verification. The code expires after two minutes, resends are available after two minutes and 30 seconds, and the fifth send starts a 15-minute cooldown. Existing accounts can continue signing in.
 
 ## Try the first milestone
 

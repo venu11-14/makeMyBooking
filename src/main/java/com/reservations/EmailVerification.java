@@ -29,7 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class EmailVerification {
     private static final int MAX_SENDS = 5;
     private static final int MAX_GUESSES = 5;
-    private static final Duration RESEND_DELAY = Duration.ofSeconds(30);
+    private static final Duration RESEND_DELAY = Duration.ofSeconds(150);
     private static final Duration CODE_LIFETIME = Duration.ofMinutes(2);
     private static final Duration SEND_RESET = Duration.ofMinutes(15);
     private static final String SESSION_OWNER = "emailVerificationOwner";

@@ -32,14 +32,24 @@ function setupEmailVerification(csrf) {
   let countdown;
   let actionInProgress = '';
 
-  function updateControls() {
+  function updateResendButton() {
     const busy = actionInProgress !== '';
     const wait = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
-    const verified = verifiedEmail !== '' && verifiedEmail === email.value;
     send.disabled = busy || wait > 0;
     const resendLabel = 'Resend in ' + Math.floor(wait / 60) + ':' + String(wait % 60).padStart(2, '0');
     send.textContent = actionInProgress === 'send' ? 'Sending code…' :
       wait > 0 ? resendLabel : codeSent ? 'Resend OTP' : 'Send OTP';
+  }
+
+  function showFeedback(message, result = '') {
+    feedback.textContent = message;
+    feedback.dataset.result = result;
+  }
+
+  function updateControls() {
+    updateResendButton();
+    const busy = actionInProgress !== '';
+    const verified = verifiedEmail !== '' && verifiedEmail === email.value;
     submit.disabled = busy || !verified;
     submit.textContent = actionInProgress === 'register' ? 'Creating account…' : 'Create account';
     createHint.textContent = verified ? 'Email verified. Complete the form to create your account.' :
@@ -54,7 +64,7 @@ function setupEmailVerification(csrf) {
     clearInterval(countdown);
     resendAt = Date.now() + seconds * 1000;
     countdown = setInterval(() => {
-      updateControls();
+      updateResendButton();
       if (Date.now() >= resendAt) clearInterval(countdown);
     }, 1000);
     updateControls();
@@ -78,7 +88,7 @@ function setupEmailVerification(csrf) {
     verifiedEmail = '';
     codeSent = false;
     code.value = '';
-    feedback.textContent = 'Enter your email and click Send OTP.';
+    showFeedback('Enter your email and click Send OTP.');
     clearInterval(countdown);
     resendAt = 0;
     updateControls();
@@ -86,21 +96,21 @@ function setupEmailVerification(csrf) {
 
   send.addEventListener('click', async () => {
     if (!email.reportValidity()) {
-      feedback.textContent = 'Enter a valid email address first.';
+      showFeedback('Enter a valid email address first.', 'error');
       return;
     }
     actionInProgress = 'send';
-    feedback.textContent = 'Sending a verification code to ' + email.value + '…';
+    showFeedback('Sending a verification code to ' + email.value + '…');
     updateControls();
     try {
       const result = await request('send');
       verifiedEmail = '';
       codeSent = true;
       code.value = '';
-      feedback.textContent = 'Code sent. Check your inbox or spam folder. The code expires in 2 minutes.';
+      showFeedback('Code sent. Check your inbox or spam folder. The code expires in 2 minutes.');
       startCountdown(result.resendSeconds);
     } catch (error) {
-      feedback.textContent = error.message;
+      showFeedback(error.message, 'error');
     } finally {
       actionInProgress = '';
       updateControls();
@@ -109,25 +119,33 @@ function setupEmailVerification(csrf) {
 
   verify.addEventListener('click', async () => {
     if (!/^[0-9]{6}$/.test(code.value)) {
-      feedback.textContent = 'Enter the 6-digit code from your email.';
+      showFeedback('Enter the 6-digit code from your email.', 'error');
       return;
     }
     actionInProgress = 'verify';
-    feedback.textContent = 'Checking your verification code…';
+    showFeedback('Checking your verification code…');
     updateControls();
     try {
       await request('verify', { code: code.value });
       verifiedEmail = email.value;
-      code.value = '';
-      feedback.textContent = 'Email verified.';
+      showFeedback('Email verified.', 'success');
     } catch (error) {
-      feedback.textContent = error.message;
+      showFeedback(error.message, 'error');
     } finally {
       actionInProgress = '';
       updateControls();
     }
   });
-  feedback.textContent = 'Enter your email and click Send OTP.';
+  code.addEventListener('input', () => {
+    if (feedback.dataset.result === 'error') showFeedback('Click Verify OTP to check the code.');
+  });
+  code.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!verify.disabled) verify.click();
+    }
+  });
+  showFeedback('Enter your email and click Send OTP.');
   updateControls();
   return {
     isVerified: () => !actionInProgress && verifiedEmail !== '' && verifiedEmail === email.value,
