@@ -33,6 +33,11 @@ function setupEmailVerification(csrf) {
   let actionInProgress = '';
 
   function updateResendButton() {
+    if (verifiedEmail && verifiedEmail === email.value) {
+      send.disabled = true;
+      send.textContent = 'OTP verified';
+      return;
+    }
     const busy = actionInProgress !== '';
     const wait = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
     send.disabled = busy || wait > 0;
@@ -128,6 +133,8 @@ function setupEmailVerification(csrf) {
     try {
       await request('verify', { code: code.value });
       verifiedEmail = email.value;
+      clearInterval(countdown);
+      resendAt = 0;
       showFeedback('Email verified.', 'success');
     } catch (error) {
       showFeedback(error.message, 'error');
