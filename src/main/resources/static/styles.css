@@ -140,6 +140,22 @@ article img { display: block; width: 100%; max-height: 22rem; object-fit: cover;
   cursor: pointer;
 }
 .account-choices input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #193f26; }
+.account-choices label {
+  padding: .45rem .65rem;
+  border: 1px solid #aab8af;
+  border-radius: .55rem;
+}
+.account-choices label:has(input[value="GUEST"]:checked) {
+  color: #195638;
+  background: #e4f2e8;
+  border-color: #28724c;
+}
+.account-choices label:has(input[value="BUSINESS"]:checked) {
+  color: #183e70;
+  background: #e7effa;
+  border-color: #315f9d;
+}
+.account-choices input[value="BUSINESS"] { accent-color: #315f9d; }
 .auth-switch { margin: 1.2rem 0 0; padding-top: 1rem; text-align: center; border-top: 1px solid #dce4dc; }
 .auth-switch a { color: #193f26; font-weight: 650; }
 .registration-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }

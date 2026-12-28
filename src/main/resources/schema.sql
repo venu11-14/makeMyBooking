@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS email_challenges (
   failed_attempts INT NOT NULL DEFAULT 0,
   verified BOOLEAN NOT NULL DEFAULT FALSE
 );
+CREATE TABLE IF NOT EXISTS password_reset_challenges LIKE email_challenges;
 CREATE TABLE IF NOT EXISTS hotels (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   owner_id BIGINT NOT NULL,

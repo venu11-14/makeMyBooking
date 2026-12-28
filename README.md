@@ -44,6 +44,8 @@ The SMTP configuration defaults to authentication and required STARTTLS. For a l
 
 New registrations require email verification. The code expires after two minutes, resends are available after two minutes and 30 seconds, and the fifth send starts a 15-minute cooldown. Existing accounts can continue signing in.
 
+On Sign In, **Forgot password?** opens password recovery. Enter the registered email address, verify the reset OTP, and enter and confirm a new password. Password resets use the same delivery settings and resend limits as registration, with a separate code.
+
 ## Try the first milestone
 
 1. Register a Business Account and sign in. Add a fictional hotel in Hyderabad. Enter a description and, optionally, an HTTPS photo URL you have permission to use.

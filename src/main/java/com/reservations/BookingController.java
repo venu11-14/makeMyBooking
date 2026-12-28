@@ -8,7 +8,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.dao.DuplicateKeyException;
@@ -30,10 +29,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api")
 public class BookingController {
-    private static final Pattern PASSWORD_LETTER = Pattern.compile("[A-Za-z]");
-    private static final Pattern PASSWORD_DIGIT = Pattern.compile("[0-9]");
-    private static final Pattern PASSWORD_SPECIAL = Pattern.compile("\\p{Punct}");
-
     private static final String AVAILABLE = """
         NOT EXISTS (SELECT 1 FROM bookings b WHERE b.room_id = r.id
           AND b.cancelled = FALSE AND b.check_in < ? AND b.check_out > ?)
@@ -56,7 +51,7 @@ public class BookingController {
     }
 
     public record Registration(String firstName, String lastName, String countryCode, String mobile,
-            String email, String gender, String password, String confirmPassword, String role) {}
+            String email, String password, String confirmPassword, String role) {}
     public record Hotel(String name, String city, String address, String description, String photoUrl) {}
     public record Room(String name, int capacity, BigDecimal rate) {}
     public record Stay(long roomId, LocalDate checkIn, LocalDate checkOut, int guests) {}
@@ -81,21 +76,10 @@ public class BookingController {
         String firstName = required(account.firstName(), 80);
         String lastName = required(account.lastName(), 80);
         String mobile = registrationMobile(account.countryCode(), account.mobile());
-        if (account.gender() == null || !Set.of("WOMAN", "MAN", "NON_BINARY", "OTHER", "UNDISCLOSED").contains(account.gender())) {
-            throw badRequest("Select a gender option.");
-        }
         if (account.role() == null || !Set.of("GUEST", "BUSINESS").contains(account.role())) {
             throw badRequest("Select Personal Account or Business Account.");
         }
-        if (account.password() == null || account.password().length() < 8 || account.password().length() > 20
-                || !PASSWORD_LETTER.matcher(account.password()).find()
-                || !PASSWORD_DIGIT.matcher(account.password()).find()
-                || !PASSWORD_SPECIAL.matcher(account.password()).find()) {
-            throw badRequest("Use 8–20 characters with at least one letter, one digit, and one special character.");
-        }
-        if (!account.password().equals(account.confirmPassword())) {
-            throw badRequest("The passwords do not match.");
-        }
+        AccountPasswords.validate(account.password(), account.confirmPassword());
         emailVerification.consume(email, session);
         try {
             db.update("INSERT INTO accounts (email, password_hash, role) VALUES (?, ?, ?)",
@@ -105,8 +89,8 @@ public class BookingController {
         }
         db.update("""
             INSERT INTO account_profiles (account_id, first_name, last_name, mobile_number, gender)
-            SELECT id, ?, ?, ?, ? FROM accounts WHERE email = ?
-            """, firstName, lastName, mobile, account.gender(), email);
+            SELECT id, ?, ?, ?, 'UNDISCLOSED' FROM accounts WHERE email = ?
+            """, firstName, lastName, mobile, email);
     }
 
     private static String registrationMobile(String countryCode, String mobile) {

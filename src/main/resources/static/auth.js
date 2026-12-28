@@ -1,6 +1,8 @@
 const signIn = document.getElementById('sign-in');
 const signUp = document.getElementById('sign-up');
-const form = signIn || signUp;
+const reset = document.getElementById('password-reset');
+const form = signIn || signUp || reset;
+const verificationUrl = '/api/email-verification/' + (reset ? 'reset/' : '');
 const submit = form.querySelector('button[type="submit"]');
 const status = document.getElementById('auth-status');
 const background = document.querySelector('.auth-slides');
@@ -9,10 +11,10 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function updateBackgroundMotion() {
   background.classList.toggle('is-animated', !reducedMotion.matches);
-  backgroundToggle.hidden = reducedMotion.matches;
+  if (backgroundToggle) backgroundToggle.hidden = reducedMotion.matches;
 }
 
-backgroundToggle.addEventListener('click', () => {
+backgroundToggle?.addEventListener('click', () => {
   const paused = background.classList.toggle('is-paused');
   backgroundToggle.textContent = paused ? 'Resume background' : 'Pause background';
 });
@@ -26,6 +28,8 @@ function setupEmailVerification(csrf) {
   const code = document.getElementById('email-code');
   const feedback = document.getElementById('email-verification-status');
   const createHint = document.getElementById('create-account-hint');
+  const emailNext = document.getElementById('email-next');
+  const passwordFields = document.getElementById('reset-password-fields');
   let verifiedEmail = '';
   let codeSent = false;
   let resendAt = 0;
@@ -56,9 +60,14 @@ function setupEmailVerification(csrf) {
     const busy = actionInProgress !== '';
     const verified = verifiedEmail !== '' && verifiedEmail === email.value;
     submit.disabled = busy || !verified;
-    submit.textContent = actionInProgress === 'register' ? 'Creating account…' : 'Create account';
-    createHint.textContent = verified ? 'Email verified. Complete the form to create your account.' :
-      'Verify your email to enable account creation.';
+    if (emailNext) emailNext.disabled = busy || !verified;
+    if (passwordFields) passwordFields.hidden = !verified;
+    submit.textContent = actionInProgress === 'save'
+      ? (reset ? 'Updating password…' : 'Creating account…')
+      : (reset ? 'Update password' : 'Create account');
+    if (createHint) createHint.textContent = verified
+      ? 'Email verified. Complete the form to create your account.'
+      : 'Verify your email to enable account creation.';
     verify.disabled = busy || !codeSent || verified;
     verify.textContent = actionInProgress === 'verify' ? 'Verifying…' : 'Verify OTP';
     code.disabled = busy || !codeSent || verified;
@@ -76,7 +85,7 @@ function setupEmailVerification(csrf) {
   }
 
   async function request(action, data) {
-    const response = await fetch('/api/email-verification/' + action, {
+    const response = await fetch(verificationUrl + action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
       body: JSON.stringify({ email: email.value, ...data })
@@ -89,7 +98,7 @@ function setupEmailVerification(csrf) {
     return result;
   }
 
-  email.addEventListener('input', () => {
+  function requireVerification() {
     verifiedEmail = '';
     codeSent = false;
     code.value = '';
@@ -97,7 +106,8 @@ function setupEmailVerification(csrf) {
     clearInterval(countdown);
     resendAt = 0;
     updateControls();
-  });
+  }
+  email.addEventListener('input', requireVerification);
 
   send.addEventListener('click', async () => {
     if (!email.reportValidity()) {
@@ -112,7 +122,9 @@ function setupEmailVerification(csrf) {
       verifiedEmail = '';
       codeSent = true;
       code.value = '';
-      showFeedback('Code sent. Check your inbox or spam folder. The code expires in 2 minutes.');
+      showFeedback(reset
+        ? 'If this email is registered, a code will arrive shortly. It expires in 2 minutes.'
+        : 'Code sent. Check your inbox or spam folder. The code expires in 2 minutes.');
       startCountdown(result.resendSeconds);
     } catch (error) {
       showFeedback(error.message, 'error');
@@ -156,8 +168,9 @@ function setupEmailVerification(csrf) {
   updateControls();
   return {
     isVerified: () => !actionInProgress && verifiedEmail !== '' && verifiedEmail === email.value,
+    requireVerification,
     setBusy: value => {
-      actionInProgress = value ? 'register' : '';
+      actionInProgress = value ? 'save' : '';
       updateControls();
     }
   };
@@ -177,11 +190,26 @@ async function initializeAuth() {
     const query = new URLSearchParams(location.search);
     if (query.get('role') === 'BUSINESS') form.elements.role.value = 'BUSINESS';
     if (query.has('created')) status.textContent = 'Account created. Sign in to continue.';
+    if (query.has('passwordUpdated')) status.textContent = 'Password updated. Sign in with your new password.';
     if (query.has('loginError')) status.textContent = 'Sign-in failed. Check your email and password.';
     if (query.has('accountTypeError')) status.textContent = 'Choose the account type you registered with.';
     submit.disabled = false;
   } else {
     const emailVerification = setupEmailVerification(account.csrf);
+    const steps = [...form.querySelectorAll('[data-registration-step]')];
+    const progress = [...document.querySelectorAll('.registration-steps li')];
+    let currentStep = reset ? 3 : 1;
+
+    function showStep(step, focus = true) {
+      currentStep = step;
+      steps.forEach((section, index) => { section.hidden = index + 1 !== step; });
+      progress.forEach((item, index) => {
+        if (index + 1 === step) item.setAttribute('aria-current', 'step');
+        else item.removeAttribute('aria-current');
+      });
+      if (focus) steps[step - 1].querySelector('h2').focus({ preventScroll: true });
+    }
+
     const { firstName, lastName, password, confirmPassword } = form.elements;
     const fullName = document.getElementById('full-name');
     const updateFullName = () => {
@@ -210,31 +238,52 @@ async function initializeAuth() {
         confirmPassword.value && confirmPassword.value !== password.value ? 'The passwords do not match.' : ''
       );
     };
-    firstName.addEventListener('input', updateFullName);
-    lastName.addEventListener('input', updateFullName);
     password.addEventListener('input', checkPasswords);
     confirmPassword.addEventListener('input', checkPasswords);
-    updateFullName();
     checkPasswords();
+    if (signUp) {
+      firstName.addEventListener('input', updateFullName);
+      lastName.addEventListener('input', updateFullName);
+      updateFullName();
+      document.getElementById('details-next').addEventListener('click', () => {
+        const fields = steps[0].querySelectorAll('input, select');
+        if ([...fields].every(field => field.reportValidity())) showStep(2);
+      });
+      document.getElementById('email-next').addEventListener('click', () => {
+        if (emailVerification.isVerified()) showStep(3);
+      });
+      for (const button of form.querySelectorAll('[data-back-to]')) {
+        button.addEventListener('click', () => showStep(Number(button.dataset.backTo)));
+      }
+      showStep(1, false);
+    }
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!emailVerification.isVerified()) return;
+      if (currentStep !== 3 || !emailVerification.isVerified()) return;
       checkPasswords();
+      const invalidStep = steps.findIndex(step => step.querySelector(':invalid'));
+      if (invalidStep !== -1 && invalidStep + 1 !== currentStep) showStep(invalidStep + 1);
       if (!form.reportValidity()) return;
       emailVerification.setBusy(true);
       status.textContent = '';
       const values = Object.fromEntries(new FormData(form));
       try {
-        const registration = await fetch('/api/accounts', {
+        const response = await fetch(reset ? verificationUrl + 'password' : '/api/accounts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': account.csrf },
           body: JSON.stringify(values)
         });
-        if (!registration.ok) {
-          const error = await registration.json().catch(() => ({}));
-          throw new Error(error.detail || 'Could not create your account. Check your details and try again.');
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          if (error.verificationRequired) {
+            emailVerification.requireVerification();
+            if (signUp) showStep(2);
+          }
+          throw new Error(error.detail || 'Could not save your changes. Check your details and try again.');
         }
-        location.replace('/sign-in.html?' + new URLSearchParams({ created: '1', role: values.role }));
+        const query = reset ? '?passwordUpdated' :
+          '?' + new URLSearchParams({ created: '1', role: values.role });
+        location.replace('/sign-in.html' + query);
       } catch (error) {
         status.textContent = error.message;
         emailVerification.setBusy(false);

@@ -1,0 +1,170 @@
+.welcome-page .auth-backdrop::after {
+  background: linear-gradient(100deg, rgb(7 26 23 / 92%), rgb(10 26 22 / 46%) 70%, rgb(10 26 22 / 60%));
+}
+.auth-slides.is-animated:has(.property-slide:only-child) { animation: none; }
+
+.welcome-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 6vw, 5rem);
+}
+
+.welcome-intro {
+  color: #fff;
+  max-width: 33rem;
+  container-type: inline-size;
+}
+
+.welcome-intro h1 {
+  font-size: min(11cqi, 4.4rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+.welcome-intro #recovery-intro { font-size: min(9cqi, 3.65rem); }
+
+.welcome-intro h1 span {
+  display: block;
+  color: #ffdda4;
+}
+
+.welcome-intro p {
+  color: #f5eee3;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.welcome-intro .welcome-subtitle { font-weight: 700; }
+.welcome-form { margin: 0; width: 100%; border-radius: 1.15rem; }
+.welcome-form #sign-in-heading {
+  margin-bottom: .7rem;
+  color: #193f26;
+  font: 700 clamp(2.2rem, 5vh, 3rem)/1.15 Georgia, serif;
+  letter-spacing: -.025em;
+}
+.welcome-form .account-choices { gap: .5rem; }
+.welcome-form .account-choices label {
+  flex: 1 1 9rem;
+  font-size: .875rem;
+  padding: .35rem .5rem;
+}
+.welcome-form .account-choices input {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.welcome-form input:not([type="radio"]) { margin-top: .2rem; }
+.welcome-form .forgot-link { margin: .65rem 0 .25rem; text-align: right; }
+.welcome-form a { text-underline-offset: .2em; }
+.welcome-page:has(.welcome-layout-registration) {
+  --registration-ink: #193f26;
+  --registration-accent: #286144;
+  --registration-hover: #153b2a;
+  --registration-surface: #fffcf6;
+  --registration-outline: #d9cbb5;
+  --registration-step: #e0eee3;
+  --registration-step-outline: #a5c4ad;
+  justify-content: flex-start;
+  padding-block-start: clamp(2rem, 5vh, 4rem);
+}
+.welcome-layout-registration {
+  width: min(100%, 86rem);
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  align-items: start;
+  overflow-anchor: none;
+}
+.welcome-layout-registration .welcome-intro { align-self: center; text-align: center; }
+.welcome-layout-registration #registration-intro { font-size: min(12.5cqi, 4.75rem); }
+.welcome-layout-registration .registration-wordmark {
+  color: #e6efdb;
+  font-weight: 700;
+  margin-bottom: .8rem;
+}
+.welcome-layout-registration .welcome-form {
+  background: var(--registration-surface);
+  border: 1px solid var(--registration-outline);
+  border-radius: 1.15rem;
+  box-shadow: 0 .85rem 2rem rgb(6 22 18 / 23%);
+}
+.welcome-layout-registration .welcome-form #auth-heading {
+  color: var(--registration-ink);
+  text-align: left;
+  letter-spacing: -.025em;
+}
+.welcome-layout-registration .registration-step h2,
+.welcome-layout-registration .auth-switch a { color: var(--registration-ink); }
+.welcome-layout-registration .welcome-form button:not(.step-back) { background: var(--registration-accent); }
+.welcome-layout-registration .welcome-form button:not(.step-back):hover { background: var(--registration-hover); }
+.welcome-layout-registration .welcome-form .step-back { color: var(--registration-ink); border-color: var(--registration-outline); }
+.welcome-layout-registration .welcome-form #details-next {
+  display: block;
+  width: auto;
+  min-width: 8rem;
+  margin: .9rem 0 0 auto;
+  padding: .55rem 1.15rem;
+}
+.registration-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  font-size: .9rem;
+}
+.registration-steps li {
+  flex: 1 1 auto;
+  padding: .45rem .6rem;
+  text-align: center;
+  color: #4f5850;
+  border: 1px solid var(--registration-outline);
+  border-radius: 999px;
+}
+.registration-steps [aria-current="step"] {
+  background: var(--registration-step);
+  color: var(--registration-ink);
+  border-color: var(--registration-step-outline);
+  font-weight: 700;
+}
+.registration-step h2 { font-size: 1.3rem; }
+.registration-actions { display: flex; gap: .6rem; }
+.registration-actions .step-back { width: auto; background: white; color: #193f26; border-color: #849688; }
+.registration-actions .step-back:hover { background: #edf3ee; }
+
+@media (min-width: 48.01rem) {
+  .welcome-layout-registration .welcome-form {
+    padding: clamp(1rem, 2.4vh, 1.6rem) clamp(1rem, 3vw, 1.85rem);
+    font-size: 1.2rem;
+    line-height: 1.35;
+  }
+  .welcome-layout-registration .welcome-form #auth-heading { font-size: clamp(2.2rem, 5vh, 3rem); margin-bottom: .7rem; }
+  .welcome-layout-registration .registration-steps { margin-bottom: .55rem; }
+  .welcome-layout-registration .registration-steps li { padding: .32rem .45rem; }
+  .welcome-layout-registration .registration-step h2 { font-size: 1.3rem; margin-bottom: .4rem; }
+  .welcome-layout-registration .registration-step label { margin-block: .3rem; }
+  .welcome-layout-registration .account-choices { margin-bottom: .35rem; }
+  .welcome-layout-registration .account-choices label { margin: 0; padding: .4rem .55rem; }
+  .welcome-layout-registration input:not([type="radio"]),
+  .welcome-layout-registration select { margin-top: .12rem; padding: .58rem .75rem; }
+  .welcome-layout-registration .registration-step button { margin-top: .4rem; padding: .58rem .75rem; }
+  .welcome-layout-registration #full-name-hint { margin-bottom: .15rem; font-size: .82rem; }
+  .welcome-layout-registration #email-verification-status { min-height: 2em; }
+  .welcome-layout-registration .auth-switch { margin-top: .65rem; padding-top: .55rem; }
+}
+
+@media (max-width: 48rem) {
+  .welcome-layout { grid-template-columns: 1fr; width: min(100%, 32rem); gap: 1.25rem; }
+  .welcome-intro { text-align: center; }
+  .welcome-intro p:last-child { margin-bottom: 0; }
+  .welcome-layout-registration { width: min(100%, 38rem); }
+}
+
+.welcome-layout-registration .registration-step :is(input:not([type="radio"]), select, button) {
+  min-block-size: 2.75rem;
+  padding-block: .5rem;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.welcome-layout-registration .account-choices label { min-block-size: 2.75rem; }
