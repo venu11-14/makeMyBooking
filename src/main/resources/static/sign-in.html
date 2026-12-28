@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | makeMyBooking</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/auth.js" defer></script>
+</head>
+<body class="auth-page">
+  <div class="auth-backdrop" aria-hidden="true">
+    <div class="auth-slides">
+      <div class="property-slide boutique"></div>
+      <div class="property-slide modern-hotel"></div>
+      <div class="property-slide cottage"></div>
+      <div class="property-slide villa"></div>
+      <div class="property-slide boutique"></div>
+    </div>
+  </div>
+  <main class="auth-main">
+    <p class="auth-brand">makeMyBooking</p>
+    <p class="auth-subtitle">Hotel, Restaurant, Bus &amp; Train Reservation System</p>
+    <p class="auth-tagline">Book your stay, table, and tickets in one place.</p>
+    <section class="panel auth-panel" aria-labelledby="auth-heading">
+      <h1 id="auth-heading">Sign in</h1>
+      <p id="auth-status" role="status"></p>
+      <form id="sign-in" action="/login" method="post">
+        <fieldset class="account-choices">
+          <legend>Account type</legend>
+          <label><input type="radio" name="role" value="GUEST" checked> Personal Account</label>
+          <label><input type="radio" name="role" value="BUSINESS"> Business Account</label>
+        </fieldset>
+        <label>Email<input name="username" type="email" placeholder="Enter your email" maxlength="254" required autocomplete="username"></label>
+        <label>Password<input name="password" type="password" placeholder="Enter your password" required autocomplete="current-password"></label>
+        <input type="hidden" name="_csrf">
+        <button type="submit" disabled>Sign in</button>
+      </form>
+      <p class="auth-switch">Don’t have an account? <a href="/sign-up.html">Sign up</a></p>
+    </section>
+  </main>
+  <button class="background-toggle" type="button" hidden>Pause background</button>
+</body>
+</html>

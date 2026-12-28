@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>makeMyBooking</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div>
+    <a href="/">makeMyBooking</a>
+    <span class="site-subtitle">Hotel, Restaurant, Bus &amp; Train Reservation System</span>
+  </div>
+  <nav><a href="#accounts">Account</a><a href="#search">Find a hotel</a></nav>
+</header>
+<main>
+  <section id="search" class="hero">
+    <h1>Find a hotel for your trip</h1>
+    <form id="search-form" class="fields">
+      <label>City<input name="city" value="Hyderabad" required maxlength="100"></label>
+      <label>Check-in<input type="date" name="checkIn" required></label>
+      <label>Check-out<input type="date" name="checkOut" required></label>
+      <label>Guests<input type="number" name="guests" value="1" min="1" required></label>
+      <button>Search hotels</button>
+    </form>
+  </section>
+  <p id="status" role="status"></p>
+  <section id="results" aria-label="Search results"></section>
+  <section id="hotel-details" aria-label="Hotel details" hidden></section>
+  <section id="accounts" class="panel">
+    <h2>Account</h2>
+    <form action="/logout" method="post" id="logout" hidden>
+      <p id="signed-in"></p>
+      <input type="hidden" name="_csrf">
+      <button>Sign out</button>
+    </form>
+  </section>
+  <section id="personal" class="panel" hidden>
+    <h2>My Bookings</h2>
+    <div id="personal-bookings"></div>
+  </section>
+  <section id="business" class="panel" hidden>
+    <h2>Business Dashboard</h2>
+    <div class="columns">
+      <form id="create-hotel">
+        <h3>Add a hotel</h3>
+        <label>Hotel name<input name="name" required maxlength="150"></label>
+        <label>City<input name="city" required maxlength="100"></label>
+        <label>Address<input name="address" required maxlength="255"></label>
+        <label>About the hotel<textarea name="description" required maxlength="2000"></textarea></label>
+        <label>Hotel photo URL<input name="photoUrl" type="url" placeholder="https://" maxlength="1000"></label>
+        <button>Add hotel</button>
+      </form>
+      <form id="create-room" hidden>
+        <h3>Add a room</h3>
+        <label>Hotel<select name="hotelId" id="owned-hotels" required></select></label>
+        <label>Room name<input name="name" required maxlength="150"></label>
+        <label>Guest capacity<input name="capacity" type="number" min="1" required></label>
+        <label>Nightly rate (₹)<input name="rate" type="number" min="0.01" step="0.01" required></label>
+        <button>Add room</button>
+      </form>
+    </div>
+    <h3>Incoming bookings</h3>
+    <div id="business-bookings"></div>
+  </section>
+</main>
+</body>
+</html>
